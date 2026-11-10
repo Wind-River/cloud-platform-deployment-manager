@@ -343,8 +343,8 @@ var _ = Describe("Test filters utilities:", func() {
 	})
 
 	Describe("Test  CACertificateFilter", func() {
-		Context("when there is ssl_ca/openstack_ca/docker_registry/ssl/openldap type certificates are also present", func() {
-			It("should filter out the ssl_ca/openstack_ca/docker_registry/ssl/openldap type certificates", func() {
+		Context("when certificates of any type are present", func() {
+			It("should filter out all certificates", func() {
 				filter := &CACertificateFilter{}
 
 				// Create a test case with sample input
@@ -356,19 +356,19 @@ var _ = Describe("Test filters utilities:", func() {
 								Type: v1.PlatformCACertificate, // this will be filtered out
 							},
 							{
-								Type: v1.OpenstackCACertificate, // this will be filtered out
+								Type: "type_a", // this will be filtered out
 							},
 							{
-								Type: v1.PlatformCertificate, // this will be filtered out
+								Type: "type_b", // this will be filtered out
 							},
 							{
-								Type: v1.DockerCertificate, // this will be filtered out
+								Type: "type_c", // this will be filtered out
 							},
 							{
-								Type: v1.OpenLDAPCertificate, // this will be filtered out
+								Type: "type_d", // this will be filtered out
 							},
 							{
-								Type: v1.TPMCertificate,
+								Type: "type_e", // this will be filtered out
 							},
 						},
 					},
@@ -381,12 +381,7 @@ var _ = Describe("Test filters utilities:", func() {
 				Expect(err).ToNot(HaveOccurred())
 
 				// Check if file systems have been filtered as expected
-				expectedFilteredCertificates := v1.CertificateList{
-					{
-						Type: v1.TPMCertificate,
-					},
-				}
-				Expect(expectedFilteredCertificates).To(Equal(system.Spec.Certificates))
+				Expect(system.Spec.Certificates).To(BeNil())
 
 			})
 		})

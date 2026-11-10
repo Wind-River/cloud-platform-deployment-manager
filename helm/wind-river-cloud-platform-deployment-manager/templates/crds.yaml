@@ -3504,18 +3504,10 @@ spec:
                   properties:
                     secret:
                       description: |-
-                        Secret is the name of a TLS secret containing the public certificate and
-                        private key.  The secret must be of type kubernetes.io/tls and must
-                        contain specific data attributes.  Specifically, all secrets must, at a
-                        minimum contain the "tls.crt" key since all certificates will at least
-                        require public certificate PEM data.  The remaining two keys "tls.key"
-                        and "ca.crt" are optional depending on the certificate type. For the
-                        "platform", "openstack", "tpm", and "docker" certificate types both the
-                        "tls.crt" and "tls.key" certificates are needed while for the "*_ca"
-                        version of those same certificate types only the "tls.crt" attribute is
-                        required.  The "ca.crt" attribute is only required for the "platform" or
-                        "tpm" certificate types, and only if the supplied public certificate is
-                        signed by a non-standard root CA.
+                        Secret is the name of a TLS secret containing the public certificate. The
+                        secret must be of type kubernetes.io/tls and must contain the "tls.crt" key
+                        with the public certificate PEM data. Only the "ssl_ca" certificate type is
+                        supported, so the "tls.key" and "ca.crt" keys are not required.
                       type: string
                     type:
                       description: Type represents the intended usage of the certificate

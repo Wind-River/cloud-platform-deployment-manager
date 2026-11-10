@@ -209,22 +209,6 @@ var _ = Describe("SystemWebhook", func() {
 		})
 	})
 	Describe("ValidateCertificates", func() {
-		Context("when only deprecated/skipped certificate types are present", func() {
-			It("should succeed without error", func() {
-				obj := &starlingxv1.System{
-					Spec: starlingxv1.SystemSpec{
-						Certificates: starlingxv1.CertificateList{
-							{Type: starlingxv1.PlatformCertificate, Secret: "ssl-secret"},
-							{Type: starlingxv1.OpenstackCACertificate, Secret: "os-ca-secret"},
-							{Type: starlingxv1.DockerCertificate, Secret: "docker-secret"},
-							{Type: starlingxv1.OpenLDAPCertificate, Secret: "ldap-secret"},
-						},
-					},
-				}
-				err := validateCertificates(obj)
-				Expect(err).ToNot(HaveOccurred())
-			})
-		})
 		Context("when no certificates are present", func() {
 			It("should succeed without error", func() {
 				obj := &starlingxv1.System{
