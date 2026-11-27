@@ -136,7 +136,24 @@ var _ = Describe("Test Build utilities:", func() {
 			Expect(retry(408)).To(Equal(RetryTransientError))
 			Expect(retry(429)).To(Equal(RetryTransientError))
 			Expect(retry(500)).To(Equal(RetryServerError))
-			Expect(retry(502)).To(Equal(RetryServerError))
+			Expect(retry(503)).To(Equal(RetryServerError))
+		})
+
+		It("should classify a response no fault context covered", func() {
+			// haproxy answers a 504 when sysinv-api does not respond within
+			// its server timeout.  The status code is not one the fault error
+			// context covers, so gophercloud returns the response error
+			// itself; it must still be classified as a server error rather
+			// than as a request that got no response.
+			in := gophercloud.ErrUnexpectedResponseCode{
+				Method: "PATCH", URL: "http://sysinv/v1/ihosts/1", Expected: []int{200}, Actual: 504,
+				Body: []byte("<html><body><h1>504 Gateway Time-out</h1></body></html>")}
+
+			got := NewSystemAPIError("", perrors.Wrap(in, "failed to unlock host controller-0"))
+
+			Expect(got.StatusCode).To(Equal(504))
+			Expect(got.Operation).To(Equal("failed to unlock host controller-0"))
+			Expect(got.Retry()).To(Equal(RetryServerError))
 		})
 
 		It("should allow the retry policy to be overridden", func() {

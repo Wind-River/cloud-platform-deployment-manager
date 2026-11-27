@@ -10,16 +10,20 @@ import (
 	perrors "github.com/pkg/errors"
 )
 
-// apiResponseError is the subset of the gophercloud StarlingX FaultError that
-// carries the details of a rejected (non 2xx) API response.  FaultError is
-// installed as the StarlingX client's default error context, so every rejected
-// StarlingX request is returned as one, regardless of the status code.  The
-// interface is matched with errors.As so that errors annotated with
+// apiResponseError is the subset of the gophercloud errors that carries the
+// status code of a rejected (non 2xx) API response.  The StarlingX client
+// installs the FaultError context, so a rejected StarlingX request is normally
+// returned as a starlingx.FaultError whose message is the server reason, but
+// that context only covers the status codes gophercloud declares an
+// ErrDefaultXXX type for: any other code (e.g., the 502 or 504 that haproxy
+// returns when sysinv-api is unreachable or times out) is returned as a bare
+// gophercloud.ErrUnexpectedResponseCode.  Matching on the status code accessor
+// alone, rather than requiring the FaultError body accessor, recognizes both.
+// The interface is matched with errors.As so that errors annotated with
 // perrors.Wrap (which implements Unwrap) are also recognized.
 type apiResponseError interface {
 	error
 	GetStatusCode() int
-	GetBody() []byte
 }
 
 // extractAPIResponseError returns the gophercloud response error carried by
@@ -53,8 +57,9 @@ func APIErrorStatusCode(err error) int {
 // operation failed.  For rejected system API requests the reason reported by
 // the server (i.e., the sysinv faultstring) is returned: the gophercloud
 // FaultError already extracts it from the response body and strips any remote
-// Python traceback, so its Error() string is the reason.  For any other error
-// the error string is returned.
+// Python traceback, so its Error() string is the reason.  A response no fault
+// context covered carries no extracted reason, so the gophercloud message is
+// returned instead.  For any other error the error string is returned.
 func APIErrorReason(err error) string {
 	if err == nil {
 		return ""
