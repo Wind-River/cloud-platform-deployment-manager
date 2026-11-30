@@ -6,6 +6,7 @@ package controller
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"github.com/go-logr/logr"
@@ -17,6 +18,7 @@ import (
 	utils "github.com/wind-river/cloud-platform-deployment-manager/common"
 	"github.com/wind-river/cloud-platform-deployment-manager/internal/controller/common"
 	cloudManager "github.com/wind-river/cloud-platform-deployment-manager/internal/controller/manager"
+	"github.com/wind-river/cloud-platform-deployment-manager/logger"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -27,7 +29,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 )
 
-var logPtpInterface = log.Log.WithName("controller").WithName("ptpinterface")
+var logPtpInterface = logger.New(log.Log.WithName("controller").WithName("ptpinterface"))
 
 const PtpInterfaceControllerName = "ptpinterface-controller"
 
@@ -224,18 +226,17 @@ func (r *PtpInterfaceReconciler) ReconciledDeleted(client *gophercloud.ServiceCl
 			// Unless it was already deleted go ahead and attempt to delete it.
 			err := ptpinterfaces.Delete(client, i.UUID).ExtractErr()
 			if err != nil {
-				if code, ok := err.(gophercloud.ErrDefault400); !ok {
-					err = perrors.Wrap(err, "failed to delete ptp interface")
-					return err
-				} else if code.Actual == 400 {
+				switch {
+				case !utils.IsAPIResponseError(err):
+					return perrors.Wrap(err, "failed to delete ptp interface")
+				case utils.APIErrorStatusCode(err) == http.StatusBadRequest:
 					logPtpInterface.Info("PTP interface is still in use; deleting local resource anayway")
 					// NOTE: there is no way to block the kubernetes delete beyond
 					//  delaying it a little while we delete an external resource so
 					//  since we can't fail this then log it and allow it to
 					//  continue for now.
-				} else {
-					err = perrors.Wrap(err, "unexpected response code on PTP interface deletion")
-					return err
+				default:
+					return perrors.Wrap(err, "unexpected response code on PTP interface deletion")
 				}
 			}
 
@@ -289,7 +290,7 @@ func (r *PtpInterfaceReconciler) FindExistingPTPInterface(client *gophercloud.Se
 		// This PTP interface was previously provisioned.
 		found, err = ptpinterfaces.Get(client, *id).Extract()
 		if err != nil {
-			if _, ok := err.(gophercloud.ErrDefault404); !ok {
+			if utils.APIErrorStatusCode(err) != http.StatusNotFound {
 				err = perrors.Wrapf(err, "failed to get: %s", *id)
 				return nil, err
 			}
@@ -613,12 +614,12 @@ func (r *PtpInterfaceReconciler) Reconcile(ctx context.Context, request ctrl.Req
 
 	factory, err := r.GetFactoryInstall(request.Namespace)
 	if err != nil {
-		return reconcile.Result{}, err
+		return r.HandleReconcilerError(request, err)
 	}
 	if factory {
 		err := r.UpdateStatusForFactoryInstall(request.Namespace, instance)
 		if err != nil {
-			return reconcile.Result{}, err
+			return r.HandleReconcilerError(request, err)
 		}
 	}
 
@@ -636,7 +637,7 @@ func (r *PtpInterfaceReconciler) Reconcile(ctx context.Context, request ctrl.Req
 		if !utils.ContainsString(instance.Finalizers, PtpInterfaceFinalizerName) {
 			instance.Finalizers = append(instance.Finalizers, PtpInterfaceFinalizerName)
 			if err := r.Update(context.Background(), instance); err != nil {
-				return reconcile.Result{}, err
+				return r.HandleReconcilerError(request, err)
 			}
 
 			// Might as well return immediately as the update is going to cause
@@ -691,10 +692,13 @@ func (r *PtpInterfaceReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	r.CloudManager = tMgr
 	r.ReconcilerErrorHandler = &common.ErrorHandler{
 		CloudManager: tMgr,
-		Logger:       logPtpInterface}
+		Logger:       logPtpInterface.Logger,
+		Events:       common.GetSystemAPIEvents(mgr),
+		Kind:         "PtpInterface",
+	}
 	r.ReconcilerEventLogger = &common.EventLogger{
 		EventRecorder: mgr.GetEventRecorderFor(PtpInterfaceControllerName),
-		Logger:        logPtpInterface}
+		Logger:        logPtpInterface.Logger}
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&starlingxv1.PtpInterface{}).
 		Complete(r)

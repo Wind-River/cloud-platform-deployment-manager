@@ -1,0 +1,32 @@
+---
+# SPDX-License-Identifier: Apache-2.0
+# Copyright(c) 2026 Wind River Systems, Inc.
+#
+# Includes this file if it has not run yet, but the deployment
+# manager can unlock the host as soon as the deployment configuration is
+# applied, and copying a file to a host that is already going down fails. Stage
+# it before applying the configuration instead:
+#
+#   - include_role:
+#       name: common/lock-unlock
+#       tasks_from: prepare
+- name: Create a temporary directory for the unlock scripts
+  tempfile:
+    state: directory
+    prefix: dm-unlock.
+  register: dm_unlock_tempdir
+
+- set_fact:
+    dm_unlock_staging_dir: "{{ dm_unlock_tempdir.path }}"
+
+# The reboot task looks for the shutdown command in this directory only, so it
+# must hold nothing else named shutdown.
+# TODO: Remove this workaround once Ansible 2.11+ is available in WRCP.
+# Replace with reboot_command: /bin/true in the reboot task.
+# The reboot task will not trigger the shutdown, but will follow the
+# system power off/on triggered by unlock operation.
+- name: Copy the fake shutdown to the host
+  copy:
+    src: shutdown
+    dest: "{{ dm_unlock_staging_dir }}/shutdown"
+    mode: "0755"

@@ -6,6 +6,7 @@ package controller
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"github.com/go-logr/logr"
@@ -16,6 +17,7 @@ import (
 	utils "github.com/wind-river/cloud-platform-deployment-manager/common"
 	"github.com/wind-river/cloud-platform-deployment-manager/internal/controller/common"
 	cloudManager "github.com/wind-river/cloud-platform-deployment-manager/internal/controller/manager"
+	"github.com/wind-river/cloud-platform-deployment-manager/logger"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -26,7 +28,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 )
 
-var logPtpInstance = log.Log.WithName("controller").WithName("ptpinstance")
+var logPtpInstance = logger.New(log.Log.WithName("controller").WithName("ptpinstance"))
 
 const PtpInstanceControllerName = "ptpinstance-controller"
 
@@ -209,18 +211,17 @@ func (r *PtpInstanceReconciler) ReconciledDeleted(client *gophercloud.ServiceCli
 			// Unless it was already deleted go ahead and attempt to delete it.
 			err := ptpinstances.Delete(client, i.UUID).ExtractErr()
 			if err != nil {
-				if code, ok := err.(gophercloud.ErrDefault400); !ok {
-					err = perrors.Wrap(err, "failed to delete ptp instance")
-					return err
-				} else if code.Actual == 400 {
+				switch {
+				case !utils.IsAPIResponseError(err):
+					return perrors.Wrap(err, "failed to delete ptp instance")
+				case utils.APIErrorStatusCode(err) == http.StatusBadRequest:
 					logPtpInstance.Info("PTP instance is still in use; deleting local resource anayway")
 					// NOTE: there is no way to block the kubernetes delete beyond
 					//  delaying it a little while we delete an external resource so
 					//  since we can't fail this then log it and allow it to
 					//  continue for now.
-				} else {
-					err := perrors.Wrap(err, "unexpected response code on PTP instance deletion")
-					return err
+				default:
+					return perrors.Wrap(err, "unexpected response code on PTP instance deletion")
 				}
 			}
 
@@ -274,7 +275,7 @@ func (r *PtpInstanceReconciler) FindExistingPTPInstance(client *gophercloud.Serv
 		// This PTP instance was previously provisioned.
 		found, err = ptpinstances.Get(client, *id).Extract()
 		if err != nil {
-			if _, ok := err.(gophercloud.ErrDefault404); !ok {
+			if utils.APIErrorStatusCode(err) != http.StatusNotFound {
 				err = perrors.Wrapf(err, "failed to get: %s", *id)
 				return nil, err
 			}
@@ -598,12 +599,12 @@ func (r *PtpInstanceReconciler) Reconcile(ctx context.Context, request ctrl.Requ
 
 	factory, err := r.GetFactoryInstall(request.Namespace)
 	if err != nil {
-		return reconcile.Result{}, err
+		return r.HandleReconcilerError(request, err)
 	}
 	if factory {
 		err := r.UpdateStatusForFactoryInstall(request.Namespace, instance)
 		if err != nil {
-			return reconcile.Result{}, err
+			return r.HandleReconcilerError(request, err)
 		}
 	}
 
@@ -621,7 +622,7 @@ func (r *PtpInstanceReconciler) Reconcile(ctx context.Context, request ctrl.Requ
 		if !utils.ContainsString(instance.Finalizers, PtpInstanceFinalizerName) {
 			instance.Finalizers = append(instance.Finalizers, PtpInstanceFinalizerName)
 			if err := r.Update(context.Background(), instance); err != nil {
-				return reconcile.Result{}, err
+				return r.HandleReconcilerError(request, err)
 			}
 
 			// Might as well return immediately as the update is going to cause
@@ -676,10 +677,13 @@ func (r *PtpInstanceReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	r.CloudManager = tMgr
 	r.ReconcilerErrorHandler = &common.ErrorHandler{
 		CloudManager: tMgr,
-		Logger:       logPtpInstance}
+		Logger:       logPtpInstance.Logger,
+		Events:       common.GetSystemAPIEvents(mgr),
+		Kind:         "PtpInstance",
+	}
 	r.ReconcilerEventLogger = &common.EventLogger{
 		EventRecorder: mgr.GetEventRecorderFor(PtpInstanceControllerName),
-		Logger:        logPtpInstance}
+		Logger:        logPtpInstance.Logger}
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&starlingxv1.PtpInstance{}).
 		Complete(r)
