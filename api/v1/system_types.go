@@ -10,13 +10,7 @@ import (
 const (
 	// List of valid certificate types.  These must align with the system
 	// API expected values.
-	PlatformCertificate    = "ssl"
-	PlatformCACertificate  = "ssl_ca"
-	OpenstackCertificate   = "openstack"
-	OpenstackCACertificate = "openstack_ca"
-	DockerCertificate      = "docker_registry"
-	TPMCertificate         = "tpm_mode"
-	OpenLDAPCertificate    = "openldap"
+	PlatformCACertificate = "ssl_ca"
 )
 
 const (
@@ -36,18 +30,10 @@ type CertificateInfo struct {
 	// +kubebuilder:validation:Enum=ssl_ca
 	Type string `json:"type"`
 
-	// Secret is the name of a TLS secret containing the public certificate and
-	// private key.  The secret must be of type kubernetes.io/tls and must
-	// contain specific data attributes.  Specifically, all secrets must, at a
-	// minimum contain the "tls.crt" key since all certificates will at least
-	// require public certificate PEM data.  The remaining two keys "tls.key"
-	// and "ca.crt" are optional depending on the certificate type. For the
-	// "platform", "openstack", "tpm", and "docker" certificate types both the
-	// "tls.crt" and "tls.key" certificates are needed while for the "*_ca"
-	// version of those same certificate types only the "tls.crt" attribute is
-	// required.  The "ca.crt" attribute is only required for the "platform" or
-	// "tpm" certificate types, and only if the supplied public certificate is
-	// signed by a non-standard root CA.
+	// Secret is the name of a TLS secret containing the public certificate. The
+	// secret must be of type kubernetes.io/tls and must contain the "tls.crt" key
+	// with the public certificate PEM data. Only the "ssl_ca" certificate type is
+	// supported, so the "tls.key" and "ca.crt" keys are not required.
 	Secret string `json:"secret"`
 
 	// Signature is the serial number of the certificate prepended with its
@@ -87,9 +73,9 @@ func (in CertificateInfo) IsKeyEqual(x CertificateInfo) bool {
 // PrivateKeyExpected determines whether a certificate requires a private key
 // to be supplied to the system API.
 func (in *CertificateInfo) PrivateKeyExpected() bool {
-	// The two CA type certificate exist purely to add a known CA/root
+	// The CA type certificate exists purely to add a known CA/root
 	// certificate to the system and do not require a private key.
-	return in.Type != PlatformCACertificate && in.Type != OpenstackCACertificate
+	return in.Type != PlatformCACertificate
 }
 
 // CertificateList defines a type to represent a slice of certificate info

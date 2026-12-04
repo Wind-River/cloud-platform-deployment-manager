@@ -144,7 +144,7 @@ var _ = Describe("System controller", func() {
 		It("should filter all deprecated certificate types successfully", func() {
 			certs := []starlingxv1.CertificateInfo{
 				{
-					Type:      starlingxv1.PlatformCertificate,
+					Type:      "ssl",
 					Signature: "ssl_10886226602156394257",
 				},
 				{
@@ -152,7 +152,7 @@ var _ = Describe("System controller", func() {
 					Signature: "ssl_ca_10886226602156394257",
 				},
 				{
-					Type:      starlingxv1.DockerCertificate,
+					Type:      "docker_registry",
 					Signature: "docker_registry_10886226602156394257",
 				},
 			}

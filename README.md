@@ -516,7 +516,7 @@ data:
   tls.key: ""
 kind: Secret
 metadata:
-  name: openstack-cert-secret-1
+  name: ssl-ca-cert-secret-1
   namespace: deployment
 type: kubernetes.io/tls
 ```

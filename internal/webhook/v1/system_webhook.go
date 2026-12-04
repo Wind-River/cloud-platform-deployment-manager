@@ -180,10 +180,8 @@ func validateStorage(obj *starlingxv1.System) error {
 
 func validateCertificates(obj *starlingxv1.System) error {
 	for _, c := range obj.Spec.Certificates {
-		// Ignore certificates installed during bootstrap/initial unlock
-		// - Openstack_CA/OpenLDAP/Docker/SSL(HTTPS)
-		if c.Type == starlingxv1.OpenstackCACertificate || c.Type == starlingxv1.OpenLDAPCertificate ||
-			c.Type == starlingxv1.DockerCertificate || c.Type == starlingxv1.PlatformCertificate {
+		// Only the ssl_ca certificate type is supported.
+		if c.Type != starlingxv1.PlatformCACertificate {
 			continue
 		}
 

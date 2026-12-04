@@ -1162,24 +1162,24 @@ var _ = Describe("Constructor utils for kind", func() {
 				spec := &SystemSpec{}
 				certificates := []certificates.Certificate{
 					{
-						Type:      "T1",
+						Type:      "ssl_ca",
 						Signature: "hash1",
 					},
 					{
-						Type:      "T2",
+						Type:      "ssl_ca",
 						Signature: "hash2",
 					},
 				}
 				want := CertificateList{
 					{
-						Type:      "T1",
+						Type:      "ssl_ca",
 						Signature: "hash1",
-						Secret:    "T1-cert-secret-0",
+						Secret:    "ssl-ca-cert-secret-0",
 					},
 					{
-						Type:      "T2",
+						Type:      "ssl_ca",
 						Signature: "hash2",
-						Secret:    "T2-cert-secret-1",
+						Secret:    "ssl-ca-cert-secret-1",
 					},
 				}
 				err := parseCertificateInfo(spec, certificates)
@@ -1195,12 +1195,16 @@ var _ = Describe("Constructor utils for kind", func() {
 				spec := &SystemSpec{}
 				certificates := []certificates.Certificate{
 					{
-						Type:      "T1",
+						Type:      "ssl_ca",
 						Signature: "hash1",
 					},
 					{
 						Type:      "openstack_ca",
 						Signature: "hash2",
+					},
+					{
+						Type:      "openbao",
+						Signature: "hash6",
 					},
 					{
 						Type:      "openldap",
@@ -1217,9 +1221,9 @@ var _ = Describe("Constructor utils for kind", func() {
 				}
 				want := CertificateList{
 					{
-						Type:      "T1",
+						Type:      "ssl_ca",
 						Signature: "hash1",
-						Secret:    "T1-cert-secret-0",
+						Secret:    "ssl-ca-cert-secret-0",
 					},
 				}
 
@@ -1849,7 +1853,7 @@ var _ = Describe("Constructor utils for kind", func() {
 					},
 					Certificates: []certificates.Certificate{
 						{
-							Type:      "T1",
+							Type:      "ssl_ca",
 							Signature: "hash1",
 						},
 					},
@@ -1901,8 +1905,8 @@ var _ = Describe("Constructor utils for kind", func() {
 					},
 					Certificates: []CertificateInfo{
 						{
-							Type:      "T1",
-							Secret:    "T1-cert-secret-0",
+							Type:      "ssl_ca",
+							Secret:    "ssl-ca-cert-secret-0",
 							Signature: "hash1",
 						},
 					},
@@ -1979,7 +1983,7 @@ var _ = Describe("Constructor utils for kind", func() {
 					},
 					Certificates: []certificates.Certificate{
 						{
-							Type:      "T1",
+							Type:      "ssl_ca",
 							Signature: "hash1",
 						},
 					},
@@ -2043,8 +2047,8 @@ var _ = Describe("Constructor utils for kind", func() {
 						},
 						Certificates: []CertificateInfo{
 							{
-								Type:      "T1",
-								Secret:    "T1-cert-secret-0",
+								Type:      "ssl_ca",
+								Secret:    "ssl-ca-cert-secret-0",
 								Signature: "hash1",
 							},
 						},

@@ -1339,11 +1339,9 @@ func FillOptionalMergedSystemSpec(spec *starlingxv1.SystemSpec) (*starlingxv1.Sy
 func (r *SystemReconciler) GetCertificateSignatures(instance *starlingxv1.System) error {
 	result := []starlingxv1.CertificateInfo{}
 	for _, c := range instance.Spec.Certificates {
-		// Ignore certificates installed during bootstrap/initial unlock
-		// - Openstack_CA/OpenLDAP/Docker/SSL(HTTPS)
-		if c.Type == starlingxv1.OpenstackCACertificate || c.Type == starlingxv1.DockerCertificate ||
-			c.Type == starlingxv1.PlatformCertificate || c.Type == starlingxv1.OpenLDAPCertificate {
-			logSystem.Info("Ignoring certificate created at bootstrap and managed by the system.",
+		// Only the ssl_ca certificate type is supported. Ignore all others.
+		if c.Type != starlingxv1.PlatformCACertificate {
+			logSystem.Info("Ignoring unsupported certificate type, only ssl_ca is supported.",
 				"secret", c.Secret, "type", c.Type)
 			continue
 		}

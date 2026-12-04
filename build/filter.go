@@ -809,15 +809,13 @@ func (in *FileSystemFilter) Filter(system *v1.System, deployment *Deployment) er
 	return nil
 }
 
-// CACertificateFilter defines a system filter that removes trusted CA
-// certificates from the configuration under the assumption that they were added
-// at bootstrap time rather than as a post install step.  This is being done
-// to remove the trusted ssl_ca certificates that get installed at boostrap
-// time to allow images from custom docker registries to be loaded.  Since
-// those certificates are added at bootstrap time there is no need to also
-// add them to the deployment config since it only adds an extra step for
-// end users.  Since we do not delete certificates at reconcile time (for now)
-// there is no need to have these included.
+// CACertificateFilter defines a system filter that removes all certificates
+// from the configuration. The only supported certificate type, ssl_ca, is
+// installed at bootstrap time to allow images from custom docker registries to
+// be loaded, so there is no need to include it in the deployment config where
+// it would only add an extra step for end users. Since we do not delete
+// certificates at reconcile time (for now), there is no need to have them
+// included.
 type CACertificateFilter struct {
 }
 
@@ -826,23 +824,7 @@ func NewCACertificateFilter() *CACertificateFilter {
 }
 
 func (in *CACertificateFilter) Filter(system *v1.System, deployment *Deployment) error {
-	if system.Spec.Certificates == nil {
-		return nil
-	}
-
-	result := make([]v1.CertificateInfo, 0)
-	for _, c := range system.Spec.Certificates {
-		if c.Type == v1.TPMCertificate || c.Type == v1.OpenstackCertificate {
-			result = append(result, c)
-		}
-	}
-
-	if len(result) > 0 {
-		system.Spec.Certificates = v1.CertificateList(result)
-	} else {
-		system.Spec.Certificates = nil
-	}
-
+	system.Spec.Certificates = nil
 	return nil
 }
 
