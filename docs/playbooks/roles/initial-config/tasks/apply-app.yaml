@@ -23,7 +23,7 @@
         msg: >-
           The helm chart could not be found
           in /usr/local/share/applications/helm/
-      when: find_chart_app.files[0].path | length == 0
+      when: find_chart_app.files | length == 0
 
     - name: Set app_helm_chart
       set_fact:

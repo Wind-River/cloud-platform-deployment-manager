@@ -63,16 +63,11 @@
 
 - name: Fail if the host did not reboot after the unlock
   fail:
-    msg: "{{ unlock_failure_msg + unlock_diagnostics }}"
-  vars:
-    unlock_failure_msg: >-
+    msg: >-
       {{ hostname }} did not reboot within {{ dm_unlock_timeout }}s after
       the deployment configuration was applied:
-      {{ unlock_reboot_status.msg | default('see the reboot task above') }}
-    unlock_diagnostics: >-
-      {{
-        ['Errors collected while waiting:']
-        + (dm_monitor_errors_collected.stdout_lines | default([])
-           or ['No errors were collected.'])
-      }}
+      {{ unlock_reboot_status.msg | default('see the reboot task above') }}.
+      Errors collected while waiting:
+      {{ dm_monitor_errors_collected.stdout_lines | default([])
+         | join('; ') | default('none', true) }}
   when: unlock_reboot_failed | default(false) | bool
