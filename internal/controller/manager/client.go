@@ -332,25 +332,23 @@ func (m *PlatformManager) BuildPlatformClient(namespace string, endpointName str
 		Region:       string(secret.Data[RegionNameKey]),
 	}
 
-	// Get the system API URL
-	urlEndpoint, err := provider.EndpointLocator(endpointOpts)
+	// Build the service client through the StarlingX constructors. They locate
+	// the endpoint and install the StarlingX fault error context so that
+	// rejected (non 2xx) requests return a starlingx.FaultError carrying the
+	// server reason instead of a generic per-status message.
+	var c *gophercloud.ServiceClient
+	switch endpointName {
+	case SystemEndpointName:
+		c, err = starlingx.NewInventoryV1(provider, endpointOpts)
+	case VimEndpointName:
+		c, err = starlingx.NewNFVV1(provider, endpointOpts)
+	default:
+		return nil, perrors.Errorf("unsupported endpoint name %q", endpointName)
+	}
 	if err != nil {
 		err = perrors.Wrapf(err, "failed to find endpoint location, options: %+v", endpointOpts)
 		return nil, err
 	}
-
-	c := &gophercloud.ServiceClient{
-		ProviderClient: provider,
-		Endpoint:       urlEndpoint,
-		ResourceBase:   urlEndpoint,
-		// Install the StarlingX fault error context so that rejected (non 2xx)
-		// requests return a starlingx.FaultError carrying the server reason
-		// (the sysinv faultstring) instead of a generic per-status message.
-		// This applies to both the system (inventory) and VIM (nfv) clients,
-		// which are built here rather than through gophercloud's StarlingX
-		// service constructors.
-		DefaultErrorContext: starlingx.FaultErrorContext()}
-
 	debug, err := strconv.ParseBool(string(secret.Data[DebugKey]))
 	if err == nil && debug {
 		// Debug is enabled so log all API requests/responses
