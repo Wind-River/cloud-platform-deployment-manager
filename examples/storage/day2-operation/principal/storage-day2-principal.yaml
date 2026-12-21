@@ -3,7 +3,7 @@ kind: Host
 metadata:
   labels:
     controller-tools.k8s.io: "1.0"
-  name: storage-0
+  name: compute-1
   namespace: deployment
 status:
   deploymentScope: "principal"
@@ -17,7 +17,7 @@ kind: Host
 metadata:
   labels:
     controller-tools.k8s.io: "1.0"
-  name: storage-1
+  name: compute-2
   namespace: deployment
 status:
   deploymentScope: "principal"
@@ -60,5 +60,7 @@ spec:
   - 3.pool.ntp.org
   storage:
     backends:
-    - name: ceph-store
-      type: ceph
+    - name: ceph-rook-store
+      type: ceph-rook
+      deployment: controller
+      replicationFactor: 1

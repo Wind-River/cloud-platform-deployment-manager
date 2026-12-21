@@ -10,7 +10,6 @@ import (
 	"github.com/alecthomas/units"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/addresses"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/addresspools"
-	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/cephmonitors"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/certificates"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/controllerFilesystems"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/cpus"
@@ -1234,37 +1233,6 @@ var _ = Describe("Constructor utils for kind", func() {
 		})
 	})
 
-	Describe("Test parseMonitorInfo", func() {
-		Context("when one of the monitor hostnames matches the host name", func() {
-			It("should add the monitor info to the profile spec", func() {
-				size := 1
-				profile := &HostProfileSpec{
-					Storage: &ProfileStorageInfo{},
-				}
-				host := platform.HostInfo{
-					Host: hosts.Host{
-						Hostname: "hostname1",
-					},
-					Monitors: []cephmonitors.CephMonitor{
-						{
-							Hostname: "hostname1",
-							Size:     size,
-						},
-						{
-							Hostname: "hostname",
-							Size:     size,
-						},
-					},
-				}
-				want := MonitorInfo{
-					Size: &size,
-				}
-				err := parseMonitorInfo(profile, host)
-				Expect(err).ToNot(HaveOccurred())
-				Expect(*profile.Storage.Monitor).To(Equal(want))
-			})
-		})
-	})
 	Describe("Test parseHostFileSystemInfo", func() {
 		Context("when filesystems is not nil", func() {
 			It("should parse hostFileSystem Info without any error", func() {
@@ -2167,7 +2135,6 @@ var _ = Describe("Constructor utils for kind", func() {
 					Processors:      nil,
 					Memory:          nil,
 					Storage: &ProfileStorageInfo{
-						Monitor:      nil,
 						OSDs:         nil,
 						VolumeGroups: nil,
 						FileSystems:  FileSystemList{},
@@ -2258,7 +2225,6 @@ var _ = Describe("Constructor utils for kind", func() {
 					Processors:      nil,
 					Memory:          nil,
 					Storage: &ProfileStorageInfo{
-						Monitor:      nil,
 						OSDs:         nil,
 						VolumeGroups: nil,
 						FileSystems:  FileSystemList{},

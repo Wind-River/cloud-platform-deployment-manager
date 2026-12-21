@@ -169,6 +169,12 @@ the MAC address for each host defined in the example deployment configuration
 files.
 
 
+***Note***: Bare metal Ceph is no longer supported, so none of the examples
+define a ```ceph``` storage backend, Ceph monitors, OSDs on the ```ceph```
+cluster, or the ```storage``` host personality.  The examples use the Rook Ceph
+backend (```ceph-rook```); the ```lvm``` overlays (for example
+```examples/standard/lvm```) provision the LVM CSI backend instead.
+
 ### Generating Deployment Configurations From Existing Installations
 
 End users can migrate existing installations to use the Deployment Manager by
@@ -403,7 +409,7 @@ storage:
 storage:
       "osds":
 +           {
-+           "cluster":                    "ceph_cluster",
++           "cluster":                    "ceph_rook_cluster",
 +           "function":                   "osd",
 +           "path":                       "/dev/disk/by-path/pci-0000:00:0d.0-ata-2.0",
 +           },

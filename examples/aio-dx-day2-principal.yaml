@@ -91,6 +91,14 @@ spec:
           name: lo
     location: vbox
     provisioningMode: dynamic
+    labels:
+      topology.rook.io/chassis: group-0
+      ceph-mgr-placement: enabled
+      ceph-mon-placement: enabled
+    storage:
+      filesystems:
+        - name: ceph
+          size: 20
   profile: controller-profile
 ---
 apiVersion: starlingx.windriver.com/v1
@@ -112,6 +120,14 @@ spec:
         port:
           name: lo
     location: vbox
+    labels:
+      topology.rook.io/chassis: group-0
+      ceph-mgr-placement: enabled
+      ceph-mon-placement: enabled
+    storage:
+      filesystems:
+        - name: ceph
+          size: 20
   profile: controller-profile
 status:
   deploymentScope: principal
@@ -201,5 +217,10 @@ spec:
   - 2.pool.ntp.org
   storage:
     backends:
-    - name: ceph-store
-      type: ceph
+    - name: ceph-rook-store
+      type: ceph-rook
+      deployment: controller
+      replicationFactor: 2
+    filesystems:
+      - name: ceph-float
+        size: 20

@@ -10,7 +10,6 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/hosts"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/interfaces"
 	"github.com/imdario/mergo"
 	perrors "github.com/pkg/errors"
@@ -608,13 +607,6 @@ func (r *HostReconciler) validateProfileSpec(host *starlingxv1.Host, profile *st
 		}
 		if profile.Kernel != nil {
 			msg := "'kernel' profile attributes are only supported on nodes which include the worker subfunction"
-			return common.NewValidationError(msg)
-		}
-	}
-
-	if *profile.Personality != hosts.PersonalityWorker {
-		if profile.Storage != nil && profile.Storage.Monitor != nil {
-			msg := "'monitor' profile attributes are only permitted on worker nodes"
 			return common.NewValidationError(msg)
 		}
 	}

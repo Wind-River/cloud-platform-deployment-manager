@@ -699,18 +699,6 @@ const Memory = `
 }
 `
 
-const CephMonitor = `
-{
-	"ceph_mon": [
-	{
-	"ID ": 1,
-	"Hostname": "controller-0",
-	"HostUUID": "f9d5aa8b-0346-4ee3-974e-8ced77f66ae4"
-	}
-	]
-}
-`
-
 const port = `
 {
 	"ethernet_ports": [
@@ -1135,15 +1123,6 @@ func HandleMemoryRequests(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func HandleCephMonitorsRequests(w http.ResponseWriter, r *http.Request) {
-	w.Header().Add("Content-Type", "application/json")
-	switch r.Method {
-	case http.MethodGet:
-		_, _ = fmt.Fprint(w, CephMonitor)
-	default:
-		http.Error(w, `{"error": "Method not allowed"}`, http.StatusMethodNotAllowed)
-	}
-}
 func HandlePortRequests(w http.ResponseWriter, r *http.Request) {
 	w.Header().Add("Content-Type", "application/json")
 	switch r.Method {
@@ -1385,7 +1364,6 @@ func HostAPIS() {
 	th.Mux.HandleFunc("/ihosts/d99637e9-5451-45c6-98f4-f18968e43e91/ilabels", HandleLabelRequests)
 	th.Mux.HandleFunc("/ihosts/d99637e9-5451-45c6-98f4-f18968e43e91/icpus", HandleCpuRequests)
 	th.Mux.HandleFunc("/ihosts/d99637e9-5451-45c6-98f4-f18968e43e91/imemorys", HandleMemoryRequests)
-	th.Mux.HandleFunc("/ceph_mon", HandleCephMonitorsRequests)
 	th.Mux.HandleFunc("/ihosts/d99637e9-5451-45c6-98f4-f18968e43e91/host_fs", HandleListFSRequests)
 
 }
