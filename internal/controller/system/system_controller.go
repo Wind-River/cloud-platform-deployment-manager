@@ -680,46 +680,66 @@ func (r *SystemReconciler) ReconcileFileSystems(client *gophercloud.ServiceClien
 	}
 
 	updated := false
-	fs_to_update := make([]controllerFilesystems.FileSystemOpts, 0)
+
+	// Create missing filesystems first.  Creating a controller filesystem
+	// (e.g. ceph-float) requires the standby controller to be locked, while
+	// resizing an existing one requires all controllers to be available.  If
+	// the resize check ran first, it would return early waiting for the
+	// standby controller to become available, and the create would only be
+	// attempted after that controller was unlocked, which sysinv rejects.
 	for _, fsInfo := range spec.Storage.FileSystems {
 		found := false
+		for _, fs := range info.FileSystems {
+			if fs.Name == fsInfo.Name {
+				found = true
+				break
+			}
+		}
+		if found {
+			continue
+		}
+		opts := controllerFilesystems.FileSystemOpts{
+			Name: fsInfo.Name,
+			Size: fsInfo.Size,
+		}
+		result, err := controllerFilesystems.Create(client, opts).Extract()
+		if err != nil {
+			return err
+		}
+		// success
+		updated = true
+		r.NormalEvent(instance, common.ResourceCreated, "Controller Filesystem %q has been created", result.Name)
+	}
+
+	// Refresh so that the resize pass sees the filesystems just created.
+	if updated {
+		err := r.RefreshFilesystemsList(client, instance, info)
+		if err != nil {
+			return err
+		}
+		updated = false
+	}
+
+	// Resize existing filesystems.
+	fs_to_update := make([]controllerFilesystems.FileSystemOpts, 0)
+	for _, fsInfo := range spec.Storage.FileSystems {
 		for _, fs := range info.FileSystems {
 			if fs.Name != fsInfo.Name {
 				continue
 			}
-
-			found = true
 			if fsInfo.Size > fs.Size {
 				if ready, err := r.FileSystemResizeAllowed(instance, info, fs); !ready {
 					return err
 				}
-
 				// Update the system resource with the new size.
 				opts := controllerFilesystems.FileSystemOpts{
 					Name: fsInfo.Name,
 					Size: fsInfo.Size,
 				}
-
 				fs_to_update = append(fs_to_update, opts)
 			}
 		}
-
-		if !found {
-			opts := controllerFilesystems.FileSystemOpts{
-				Name: fsInfo.Name,
-				Size: fsInfo.Size,
-			}
-
-			result, err := controllerFilesystems.Create(client, opts).Extract()
-			if err != nil {
-				return err
-			}
-			// success
-			updated = true
-			r.NormalEvent(instance, common.ResourceCreated, "Controller Filesystem %q has been created", result.Name)
-		}
 	}
-
 	if len(fs_to_update) > 0 {
 		logSystem.Info("updating controller filesystem sizes", "opts", fs_to_update)
 
