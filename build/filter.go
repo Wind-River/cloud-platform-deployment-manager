@@ -122,34 +122,6 @@ func (in *BMAddressFilter) Filter(profile *v1.HostProfile, host *v1.Host, deploy
 	return nil
 }
 
-// StorageMonitorFilter defines a host filter which is responsible for moving
-// storage monitors from a host profile to the host overrides attribute. since
-// it is only expected to be present on a single node and we do not want to
-// prevent sharing the same profile across multiple nodes.
-type StorageMonitorFilter struct {
-}
-
-func NewStorageMonitorFilter() *StorageMonitorFilter {
-	return &StorageMonitorFilter{}
-}
-
-func (in *StorageMonitorFilter) Filter(profile *v1.HostProfile, host *v1.Host, deployment *Deployment) error {
-	storage := profile.Spec.Storage
-	if storage != nil && storage.Monitor != nil {
-		if host.Spec.Overrides.Storage == nil {
-			host.Spec.Overrides.Storage = &v1.ProfileStorageInfo{}
-		}
-		host.Spec.Overrides.Storage.Monitor = storage.Monitor
-
-		profile.Spec.Storage.Monitor = nil
-		if storage.VolumeGroups == nil && storage.OSDs == nil && storage.FileSystems == nil {
-			profile.Spec.Storage = nil
-		}
-	}
-
-	return nil
-}
-
 // LoopbackInterfaceFilter defines a host filter which is responsible for moving
 // any loopback interface specification from the profile to the host overrides.
 // The loopback interface is only expected on controller-0 nodes therefore

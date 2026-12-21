@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/gophercloud/gophercloud"
-	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/cephmonitors"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/clusters"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/hostFilesystems"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/hosts"
@@ -25,86 +24,7 @@ import (
 	v1info "github.com/wind-river/cloud-platform-deployment-manager/platform"
 )
 
-// ReconcileMonitor is responsible for reconciling the Ceph storage monitor
-// configuration of a compute host resource.
-func (r *HostReconciler) ReconcileMonitor(client *gophercloud.ServiceClient, instance *starlingxv1.Host, profile *starlingxv1.HostProfileSpec, host *v1info.HostInfo) error {
-
-	if !common.IsReconcilerEnabled(common.StorageMonitor) {
-		return nil
-	}
-
-	if profile.Personality == nil || *profile.Personality != hosts.PersonalityWorker {
-		// The monitors on the controllers are handled automatically.
-		return nil
-	}
-
-	monitors, err := cephmonitors.ListCephMonitors(client)
-	if err != nil {
-		err = perrors.Wrap(err, "failed to list monitors on host")
-		return err
-	}
-
-	if profile.Storage.Monitor == nil {
-		// Delete any existing monitors
-		for _, monitor := range monitors {
-			if monitor.HostUUID == host.ID {
-				// TODO(alegacy): The system API currently does not support deleting a
-				//  monitor directly.  The entire node needs to be deleted and re-added.
-				logHost.Info("stale Ceph monitor detected;  Deleting monitors is not supported")
-			}
-		}
-
-	} else {
-		storage := profile.Storage
-
-		found := false
-		for _, monitor := range monitors {
-			if monitor.HostUUID == host.ID {
-				found = true
-
-				if storage.Monitor.Size != nil && *storage.Monitor.Size != monitor.Size {
-					opts := cephmonitors.CephMonitorOpts{
-						Size: storage.Monitor.Size,
-					}
-
-					logHost.Info("updating Ceph monitor", "opts", opts)
-
-					_, err := cephmonitors.Update(client, host.ID, opts).Extract()
-					if err != nil {
-						err = perrors.Wrap(err, "failed to update Ceph monitor")
-						return err
-					}
-
-					r.NormalEvent(instance, ctrlcommon.ResourceCreated,
-						"ceph monitor has been updated")
-				}
-			}
-		}
-
-		if !found {
-			// Add a new monitor for this host.
-			opts := cephmonitors.CephMonitorOpts{
-				HostUUID: &host.ID,
-				Size:     profile.Storage.Monitor.Size,
-			}
-
-			logHost.Info("adding Ceph monitor", "opts", opts)
-
-			_, err := cephmonitors.Create(client, opts).Extract()
-			if err != nil {
-				err = perrors.Wrap(err, "failed to create Ceph monitor")
-				return err
-			}
-
-			r.NormalEvent(instance, ctrlcommon.ResourceCreated,
-				"ceph monitor has been created")
-		}
-	}
-
-	return nil
-}
-
-// ReconcileMonitor is responsible for reconciling the disk partitions
+// ReconcilePartitions is responsible for reconciling the disk partitions
 // configuration on a host.
 func (r *HostReconciler) ReconcilePartitions(client *gophercloud.ServiceClient, instance *starlingxv1.Host, profile *starlingxv1.HostProfileSpec, host *v1info.HostInfo, group starlingxv1.VolumeGroupInfo) error {
 	updated := false
@@ -949,12 +869,7 @@ func (r *HostReconciler) ReconcileStorage(client *gophercloud.ServiceClient, ins
 	//  to the configuration so until there is a real need we are only going to
 	//  handle the initial provisioning case.
 
-	err := r.ReconcileMonitor(client, instance, profile, host)
-	if err != nil {
-		return err
-	}
-
-	err = r.ReconcileFileSystemTypes(client, instance, profile, host)
+	err := r.ReconcileFileSystemTypes(client, instance, profile, host)
 	if err != nil {
 		return err
 	}

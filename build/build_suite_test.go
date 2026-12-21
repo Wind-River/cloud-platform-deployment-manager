@@ -259,7 +259,6 @@ var _ = Describe("Build utilities", func() {
 			NewLocationFilter(),
 			NewAddressFilter(),
 			NewBMAddressFilter(),
-			NewStorageMonitorFilter(),
 			NewInterfaceRemoveUuidFilter(),
 			NewHostKernelFilter(),
 		}

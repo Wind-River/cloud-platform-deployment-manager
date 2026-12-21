@@ -66,7 +66,6 @@ var defaultHostFilters = []HostFilter{
 	NewLocationFilter(),
 	NewAddressFilter(),
 	NewBMAddressFilter(),
-	NewStorageMonitorFilter(),
 	NewInterfaceRemoveUuidFilter(),
 	NewHostKernelFilter(),
 }

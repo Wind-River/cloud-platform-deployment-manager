@@ -637,24 +637,6 @@ func parseOSDInfo(profile *HostProfileSpec, host v1info.HostInfo) error {
 	return nil
 }
 
-// parseMonitorInfo is a utility which parses the Ceph Monitor data as it is
-// presented by the system API and stores the data in the form required by a
-// profile spec.
-func parseMonitorInfo(profile *HostProfileSpec, host v1info.HostInfo) error {
-	for _, m := range host.Monitors {
-		if m.Hostname == host.Hostname {
-			size := m.Size
-			profile.Storage.Monitor = &MonitorInfo{
-				Size: &size,
-			}
-
-			return nil
-		}
-	}
-
-	return nil
-}
-
 func parseHostFileSystemInfo(spec *HostProfileSpec, fileSystems []hostFilesystems.FileSystem) error {
 	result := make([]FileSystemInfo, 0)
 
@@ -680,17 +662,6 @@ func parseStorageInfo(profile *HostProfileSpec, host v1info.HostInfo) error {
 
 	storage := ProfileStorageInfo{}
 	profile.Storage = &storage
-
-	if host.Personality == hosts.PersonalityWorker {
-		// The monitors on the controllers are handled automatically so to avoid
-		// creating differences between the controller profiles and current
-		// configurations just avoid adding these to the dynamic profiles.
-		err = parseMonitorInfo(profile, host)
-		if err != nil {
-			return err
-
-		}
-	}
 
 	// Fill-in partition attributes
 	err = parseVolumeGroupInfo(profile, host)

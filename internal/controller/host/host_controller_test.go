@@ -600,7 +600,6 @@ var _ = Describe("Host controller", func() {
 		It("should return true when in and other storage is equal", func() {
 			in := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor:      nil,
 					OSDs:         nil,
 					VolumeGroups: nil,
 					FileSystems: starlingxv1.FileSystemList{
@@ -613,7 +612,6 @@ var _ = Describe("Host controller", func() {
 			}
 			other := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor:      nil,
 					OSDs:         nil,
 					VolumeGroups: nil,
 					FileSystems: starlingxv1.FileSystemList{
@@ -639,7 +637,6 @@ var _ = Describe("Host controller", func() {
 		It("should return true when in and other storage is not equal and have unallowed filesystem types", func() {
 			in := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor:      nil,
 					OSDs:         nil,
 					VolumeGroups: nil,
 					FileSystems: starlingxv1.FileSystemList{
@@ -656,7 +653,6 @@ var _ = Describe("Host controller", func() {
 			}
 			other := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor:      nil,
 					OSDs:         nil,
 					VolumeGroups: nil,
 					FileSystems: starlingxv1.FileSystemList{
@@ -686,7 +682,6 @@ var _ = Describe("Host controller", func() {
 		It("should return false when in and other storage is not equal and have allowed filesystem types", func() {
 			in := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor:      nil,
 					OSDs:         nil,
 					VolumeGroups: nil,
 					FileSystems: starlingxv1.FileSystemList{
@@ -699,7 +694,6 @@ var _ = Describe("Host controller", func() {
 			}
 			other := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor:      nil,
 					OSDs:         nil,
 					VolumeGroups: nil,
 					FileSystems: starlingxv1.FileSystemList{
@@ -729,7 +723,6 @@ var _ = Describe("Host controller", func() {
 		It("should return true when in and other storage are not equal since ceph fs does not support removal", func() {
 			in := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor:      nil,
 					OSDs:         nil,
 					VolumeGroups: nil,
 					FileSystems: starlingxv1.FileSystemList{
@@ -742,7 +735,6 @@ var _ = Describe("Host controller", func() {
 			}
 			other := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor:      nil,
 					OSDs:         nil,
 					VolumeGroups: nil,
 					FileSystems: starlingxv1.FileSystemList{
@@ -790,7 +782,6 @@ var _ = Describe("Host controller", func() {
 		It("should return true when in and other storage is equal", func() {
 			in := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor:      nil,
 					OSDs:         nil,
 					VolumeGroups: nil,
 					FileSystems:  starlingxv1.FileSystemList{},
@@ -798,7 +789,6 @@ var _ = Describe("Host controller", func() {
 			}
 			other := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor:      nil,
 					OSDs:         nil,
 					VolumeGroups: nil,
 					FileSystems:  starlingxv1.FileSystemList{},
@@ -812,7 +802,6 @@ var _ = Describe("Host controller", func() {
 		It("should return false when in and other storage osds are not equal", func() {
 			in := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor: nil,
 					OSDs: starlingxv1.OSDList{
 						{
 							Function: "osd",
@@ -824,7 +813,6 @@ var _ = Describe("Host controller", func() {
 			}
 			other := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor: nil,
 					OSDs: starlingxv1.OSDList{
 						{
 							Function: "journal",
@@ -843,7 +831,6 @@ var _ = Describe("Host controller", func() {
 			in := &starlingxv1.HostProfileSpec{}
 			other := &starlingxv1.HostProfileSpec{
 				Storage: &starlingxv1.ProfileStorageInfo{
-					Monitor: nil,
 					OSDs: starlingxv1.OSDList{
 						{
 							Function: "journal",
