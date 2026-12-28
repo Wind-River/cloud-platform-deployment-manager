@@ -118,4 +118,4 @@ require (
 )
 
 // replace github.com/gophercloud/gophercloud => ./external/gophercloud
-replace github.com/gophercloud/gophercloud => github.com/Wind-River/gophercloud v0.0.0-20261105201050-704e1b14ab4f
+replace github.com/gophercloud/gophercloud => github.com/Wind-River/gophercloud v0.0.0-20261221194449-35ad1672b97e
