@@ -35,7 +35,6 @@ const (
 	Storage             ReconcilerName = "host.storage"
 	FileSystemTypes     ReconcilerName = "host.storage.fileSystemTypes"
 	FileSystemSizes     ReconcilerName = "host.storage.fileSystemSizes"
-	StorageMonitor      ReconcilerName = "host.storage.monitor"
 	OSD                 ReconcilerName = "host.storage.osd"
 	Partition           ReconcilerName = "host.storage.partition"
 	PhysicalVolume      ReconcilerName = "host.storage.physicalVolume"
@@ -73,7 +72,6 @@ var reconcilerDefaultStates = map[ReconcilerName]bool{
 	Storage:             true,
 	FileSystemTypes:     true,
 	FileSystemSizes:     true,
-	StorageMonitor:      true,
 	OSD:                 true,
 	Partition:           true,
 	PhysicalVolume:      true,

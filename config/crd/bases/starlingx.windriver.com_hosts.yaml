@@ -1117,18 +1117,6 @@ spec:
                           type: object
                         nullable: true
                         type: array
-                      monitor:
-                        description: |-
-                          Monitor defines whether a Ceph storage monitor should be enabled on a
-                          node.
-                        properties:
-                          size:
-                            description: Size represents the storage allocated to
-                              the monitor in gibibytes
-                            maximum: 40
-                            minimum: 20
-                            type: integer
-                        type: object
                       osds:
                         description: |-
                           OSDs defines the list of OSD devices to be created on the host.  This is

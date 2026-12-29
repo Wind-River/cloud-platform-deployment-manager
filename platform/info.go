@@ -15,7 +15,6 @@ import (
 	"github.com/gophercloud/gophercloud"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/addresses"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/addresspools"
-	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/cephmonitors"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/certificates"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/clusters"
 	"github.com/gophercloud/gophercloud/starlingx/inventory/v1/controllerFilesystems"
@@ -59,7 +58,6 @@ type HostInfo struct {
 	Labels                []labels.Label
 	CPU                   []cpus.CPU
 	Memory                []memory.Memory
-	Monitors              []cephmonitors.CephMonitor
 	Networks              []networks.Network
 	DataNetworks          []datanetworks.DataNetwork
 	InterfaceNetworks     []interfaceNetworks.InterfaceNetwork
@@ -260,12 +258,6 @@ func (in *HostInfo) PopulateHostInfo(client *gophercloud.ServiceClient, hostid s
 	in.Memory, err = memory.ListMemory(client, hostid)
 	if err != nil {
 		err = errors.Wrapf(err, "failed to list memory for host %s", hostid)
-		return err
-	}
-
-	in.Monitors, err = cephmonitors.ListCephMonitors(client)
-	if err != nil {
-		err = errors.Wrapf(err, "failed to list Ceph monitors for host %s", hostid)
 		return err
 	}
 

@@ -44,8 +44,6 @@ metadata:
   namespace: deployment
 spec:
   overrides:
-    storage:
-      monitor:
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: System

@@ -38,8 +38,10 @@ spec:
     - 2.pool.ntp.org
   storage:
     backends:
-    - name: ceph-store
-      type: ceph
+    - name: ceph-rook-store
+      type: ceph-rook
+      deployment: dedicated
+      replicationFactor: 2
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: DataNetwork
@@ -184,11 +186,11 @@ kind: HostProfile
 metadata:
   labels:
     controller-tools.k8s.io: "1.0"
-  name: storage-profile
+  name: compute-0-profile
   namespace: deployment
 spec:
   base: common-profile
-  personality: storage
+  personality: worker
   storage:
     osds:
       - function: osd
@@ -215,6 +217,13 @@ spec:
           platformNetworks: []
           port:
             name: lo
+    labels:
+      ceph-mgr-placement: enabled
+      ceph-mon-placement: enabled
+    storage:
+      filesystems:
+        - name: ceph
+          size: 20
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: Host
@@ -227,6 +236,13 @@ spec:
   profile: controller-profile
   overrides:
     bootMAC: CONTROLLER1MAC
+    labels:
+      ceph-mgr-placement: enabled
+      ceph-mon-placement: enabled
+    storage:
+      filesystems:
+        - name: ceph
+          size: 20
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: Host
@@ -239,6 +255,13 @@ spec:
   profile: worker-profile
   overrides:
     bootMAC: COMPUTE0MAC
+    labels:
+      ceph-mgr-placement: enabled
+      ceph-mon-placement: enabled
+    storage:
+      filesystems:
+        - name: ceph
+          size: 20
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: Host
@@ -257,21 +280,25 @@ kind: Host
 metadata:
   labels:
     controller-tools.k8s.io: "1.0"
-  name: storage-0
+  name: compute-2
   namespace: deployment
 spec:
-  profile: storage-profile
+  profile: compute-0-profile
   overrides:
     bootMAC: STORAGE0MAC
+    labels:
+      topology.rook.io/chassis: group-0
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: Host
 metadata:
   labels:
     controller-tools.k8s.io: "1.0"
-  name: storage-1
+  name: compute-3
   namespace: deployment
 spec:
-  profile: storage-profile
+  profile: compute-0-profile
   overrides:
     bootMAC: STORAGE1MAC
+    labels:
+      topology.rook.io/chassis: group-0

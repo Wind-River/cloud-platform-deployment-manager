@@ -79,6 +79,13 @@ metadata:
 spec:
   overrides:
     bootMAC: COMPUTE0MAC
+    labels:
+      ceph-mgr-placement: enabled
+      ceph-mon-placement: enabled
+    storage:
+      filesystems:
+        - name: ceph
+          size: 20
   profile: worker-profile
 ---
 apiVersion: starlingx.windriver.com/v1
@@ -113,6 +120,13 @@ spec:
           name: lo
     location: vbox
     provisioningMode: dynamic
+    labels:
+      ceph-mgr-placement: enabled
+      ceph-mon-placement: enabled
+    storage:
+      filesystems:
+        - name: ceph
+          size: 20
   profile: controller-profile
 ---
 apiVersion: starlingx.windriver.com/v1
@@ -125,6 +139,13 @@ metadata:
 spec:
   overrides:
     bootMAC: CONTROLLER1MAC
+    labels:
+      ceph-mgr-placement: enabled
+      ceph-mon-placement: enabled
+    storage:
+      filesystems:
+        - name: ceph
+          size: 20
   profile: controller-profile
 ---
 apiVersion: starlingx.windriver.com/v1
@@ -132,24 +153,28 @@ kind: Host
 metadata:
   labels:
     controller-tools.k8s.io: "1.0"
-  name: storage-0
+  name: compute-2
   namespace: deployment
 spec:
   overrides:
     bootMAC: STORAGE0MAC
-  profile: storage-profile
+    labels:
+      topology.rook.io/chassis: group-0
+  profile: compute-0-profile
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: Host
 metadata:
   labels:
     controller-tools.k8s.io: "1.0"
-  name: storage-1
+  name: compute-3
   namespace: deployment
 spec:
   overrides:
     bootMAC: STORAGE1MAC
-  profile: storage-profile
+    labels:
+      topology.rook.io/chassis: group-0
+  profile: compute-0-profile
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: HostProfile
@@ -201,11 +226,11 @@ kind: HostProfile
 metadata:
   labels:
     controller-tools.k8s.io: "1.0"
-  name: storage-profile
+  name: compute-0-profile
   namespace: deployment
 spec:
   base: common-profile
-  personality: storage
+  personality: worker
   storage:
     osds:
     - function: osd
@@ -273,5 +298,7 @@ spec:
   - 2.pool.ntp.org
   storage:
     backends:
-    - name: ceph-store
-      type: ceph
+    - name: ceph-rook-store
+      type: ceph-rook
+      deployment: dedicated
+      replicationFactor: 2

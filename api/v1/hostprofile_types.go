@@ -260,17 +260,6 @@ type VolumeGroupInfo struct {
 // +deepequal-gen:unordered-array=true
 type VolumeGroupList []VolumeGroupInfo
 
-// MonitorInfo defines the monitor attributes used to
-// configure a Ceph storage monitor on a node.
-// +deepequal-gen:ignore-nil-fields=true
-type MonitorInfo struct {
-	// Size represents the storage allocated to the monitor in gibibytes
-	// +kubebuilder:validation:Minimum=20
-	// +kubebuilder:validation:Maximum=40
-	// +optional
-	Size *int `json:"size,omitempty"`
-}
-
 // FileSystemInfo defines the attributes of a single host filesystem resource.
 type FileSystemInfo struct {
 	// Name defines the system defined name of the filesystem resource.  Each
@@ -292,11 +281,6 @@ type FileSystemList []FileSystemInfo
 // ProfileStorageInfo defines the storage specific attributes for the host.
 // +deepequal-gen:ignore-nil-fields=true
 type ProfileStorageInfo struct {
-	// Monitor defines whether a Ceph storage monitor should be enabled on a
-	// node.
-	// +optional
-	Monitor *MonitorInfo `json:"monitor,omitempty"`
-
 	// OSDs defines the list of OSD devices to be created on the host.  This is
 	// only applicable to storage related nodes.
 	// +nullable

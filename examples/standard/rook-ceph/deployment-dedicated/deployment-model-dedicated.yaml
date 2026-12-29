@@ -39,7 +39,6 @@ spec:
       filesystems:
       - name: ceph
         size: 10
-      monitor:
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: System

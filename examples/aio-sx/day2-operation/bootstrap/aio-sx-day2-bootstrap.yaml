@@ -18,8 +18,10 @@ spec:
     - 2.pool.ntp.org
   storage:
     backends:
-    - name: ceph-store
-      type: ceph
+    - name: ceph-rook-store
+      type: ceph-rook
+      deployment: controller
+      replicationFactor: 1
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: DataNetwork

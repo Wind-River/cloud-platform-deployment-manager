@@ -38,8 +38,10 @@ spec:
     - 2.pool.ntp.org
   storage:
     backends:
-    - name: ceph-store
-      type: ceph
+    - name: ceph-rook-store
+      type: ceph-rook
+      deployment: controller
+      replicationFactor: 2
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: DataNetwork
@@ -204,6 +206,14 @@ spec:
           platformNetworks: []
           port:
             name: lo
+    labels:
+      topology.rook.io/chassis: group-0
+      ceph-mgr-placement: enabled
+      ceph-mon-placement: enabled
+    storage:
+      filesystems:
+        - name: ceph
+          size: 20
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: Host
@@ -216,6 +226,14 @@ spec:
   profile: controller-profile
   overrides:
     bootMAC: CONTROLLER1MAC
+    labels:
+      topology.rook.io/chassis: group-0
+      ceph-mgr-placement: enabled
+      ceph-mon-placement: enabled
+    storage:
+      filesystems:
+        - name: ceph
+          size: 20
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: Host
@@ -228,9 +246,13 @@ spec:
   profile: worker-profile
   overrides:
     bootMAC: COMPUTE0MAC
+    labels:
+      ceph-mgr-placement: enabled
+      ceph-mon-placement: enabled
     storage:
-      monitor:
-        size: 20
+      filesystems:
+        - name: ceph
+          size: 20
 ---
 apiVersion: starlingx.windriver.com/v1
 kind: Host
