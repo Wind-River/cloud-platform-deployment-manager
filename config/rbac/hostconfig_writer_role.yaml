@@ -1,0 +1,34 @@
+# permissions for end users and domain operators to write hostconfigs.
+#
+# This role is intentionally not bound to any subject here. Each consuming
+# operator must bind it to its own service account from its own chart, e.g.
+# with a ClusterRoleBinding whose roleRef is this ClusterRole. The Deployment
+# Manager itself does not use this role; its access comes from the generated
+# manager-role.
+#
+# Note: as a ClusterRole, a binding grants write access to HostConfig in all
+# namespaces. Use a RoleBinding in the deployment namespace to limit it to one.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: hostconfig-writer
+rules:
+- apiGroups:
+  - starlingx.windriver.com
+  resources:
+  - hostconfigs
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+- apiGroups:
+  - starlingx.windriver.com
+  resources:
+  - hostconfigs/status
+  verbs:
+  - get
+  - update
+  - patch

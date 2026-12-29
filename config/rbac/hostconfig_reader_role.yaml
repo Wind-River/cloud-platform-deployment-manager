@@ -1,4 +1,4 @@
-# permissions for end users and domain operators to view hostconfigs.
+# permissions for end users and domain operators to read hostconfigs.
 #
 # This role is intentionally not bound to any subject here. Each consuming
 # operator (for example the inventory operator) must bind it to its own
@@ -12,7 +12,7 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: hostconfig-viewer-role
+  name: hostconfig-reader
 rules:
 - apiGroups:
   - starlingx.windriver.com

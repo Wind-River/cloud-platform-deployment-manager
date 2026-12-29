@@ -3,12 +3,12 @@ entries:
   wind-river-cloud-platform-deployment-manager:
   - apiVersion: v1
     appVersion: "1.0"
-    created: "2026-12-22T15:47:01.011423053-05:00"
+    created: "2026-12-29T13:49:02.612111909-05:00"
     description: A Helm chart for the Deployment Manager
-    digest: 9efa73e2fe29eae0868796dbf29aca644967c7474b4c9b79f8f590498ad08016
+    digest: 9a5b4e8dd6580ad80af351315f75a1579018f717472d66662ec3a65052a977c0
     icon: https://www.windriver.com/resources/images/wr-logo-red-2018.png
     name: wind-river-cloud-platform-deployment-manager
     urls:
     - wind-river-cloud-platform-deployment-manager-27.03.0.tgz
     version: 27.03.0
-generated: "2026-12-22T15:47:01.009645622-05:00"
+generated: "2026-12-29T13:49:02.609439537-05:00"
