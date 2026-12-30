@@ -2197,6 +2197,12 @@ func (r *HostReconciler) ReconcileResource(
 	}
 
 	if err == nil {
+		// System Inventory accepted the composite profile: publish it so that
+		// domain operators can watch it.
+		if perr := r.PublishHostConfig(context.TODO(), instance, profile); perr != nil {
+			return perr
+		}
+
 		// We are done reconciling and will not be invoked again and so will
 		// not be able to track the host state if it changes administrative,
 		// operational or available states for the purpose of recording the

@@ -1,4 +1,9 @@
 ---
+# Note: this file is currently not automatically generated
+# based on Kuberbuilder tags, and not used in the manifest.
+# To enable the auto generation, add a space line between the
+# methods and "+kubebuilder:rbac:" comments.
+# Leave the RBAC manually configured in the manifest for now.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -27,25 +32,6 @@ rules:
   - starlingx.windriver.com
   resources:
   - hosts/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - starlingx.windriver.com
-  resources:
-  - hostconfigs
-  verbs:
-  - create
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - starlingx.windriver.com
-  resources:
-  - hostconfigs/status
   verbs:
   - get
   - patch

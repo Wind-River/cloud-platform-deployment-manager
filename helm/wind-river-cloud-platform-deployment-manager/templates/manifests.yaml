@@ -147,6 +147,7 @@ rules:
   - create
   - update
   - patch
+  - delete
 - apiGroups:
   - starlingx.windriver.com
   resources:
