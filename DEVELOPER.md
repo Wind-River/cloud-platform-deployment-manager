@@ -438,6 +438,87 @@ docker push ${MY_REGISTRY}/wind-river/cloud-platform-deployment-manager:latest
 docker push ${MY_REGISTRY}/wind-river/cloud-platform-deployment-manager:debug
 ```
 
+## API module layout
+
+The API types are split over two Go modules in this repository:
+
+| Directory | Module | Contents |
+|---|---|---|
+| `api/v1` | root module | Deployment Manager types (Host, HostProfile, System, ...). It may import gophercloud, `common` and `platform`. It re-exports the HostProfile-derived types from `api/hostconfig/v1` as type aliases (`api/v1/hostconfig_aliases.go`). |
+| `api/hostconfig/v1` | `github.com/wind-river/cloud-platform-deployment-manager/api/hostconfig` | `HostConfig` and the HostProfile-derived types reachable from it (processors, memory, storage, interfaces, addresses, routes). Shared with other operators. |
+
+Rules for `api/hostconfig`:
+
+- It may depend only on `k8s.io/apimachinery` and `sigs.k8s.io/controller-runtime`.
+  It must not import gophercloud, `common`, `platform`, `internal/*`, `api/v1`
+  or `alecthomas/units`.  `make check-api-deps` enforces this and runs in CI.
+- Any type reachable from `HostConfig` is defined in `api/hostconfig/v1`, not in
+  `api/v1`.  Methods that need gophercloud stay in `api/v1` as plain functions
+  (for example `OSDClusterName`).
+- Deployment Manager code keeps using the HostProfile-derived types through
+  `api/v1` (for example `starlingxv1.MemoryNodeInfo`).  See
+  [Type aliases in api/v1](#type-aliases-in-apiv1).
+- Both modules use the API group `starlingx.windriver.com/v1`, but each
+  defines its own `GroupVersion` and `SchemeBuilder`.  The manager registers
+  both (`starlingxv1.AddToScheme` and `hostconfigv1.AddToScheme` in
+  `cmd/main.go`).
+
+`make generate` and `make manifests` run controller-gen and deepequal-gen in
+both modules, and the generated CRDs are written to `config/crd/bases`.  The
+root `go.work` lists both modules (`.` and `./api/hostconfig`), so the root
+module uses the local `api/hostconfig` directory without a `require` or
+`replace` entry in `go.mod`.  Builds and tools that run with `GOWORK=off`
+(including `go mod tidy` in the root module) do not see the HostConfig module.
+
+### Type aliases in api/v1
+
+The HostProfile-derived types (processors, memory, storage, interfaces,
+addresses, routes, `ProfileBaseAttributes` and their sub-types) are defined
+once, in `api/hostconfig/v1`, because `HostConfigSpec` is built from them and
+the HostConfig module cannot import `api/v1`.  `api/v1/hostconfig_aliases.go`
+re-exports each of them with a Go type alias, for example:
+
+```go
+type MemoryNodeInfo = hostconfigv1.MemoryNodeInfo
+```
+
+An alias is the same type, not a copy, so `starlingxv1.MemoryNodeInfo` and
+`hostconfigv1.MemoryNodeInfo` are interchangeable without conversion, and
+HostProfile and HostConfig cannot drift apart.  The constants
+`ConditionApplied` and `ReasonConfigurationAccepted` are re-exported the same
+way.
+
+Rules:
+
+- Change the definition, its kubebuilder markers and its doc comments in
+  `api/hostconfig/v1/hostconfig_types.go`.  The change applies to both the
+  HostProfile and the HostConfig CRDs, so regenerate with `make generate` and
+  `make manifests`.
+- A new type that is reachable from `HostConfigSpec` is defined in
+  `api/hostconfig/v1` and, if Deployment Manager code uses it, gets an alias in
+  `api/v1/hostconfig_aliases.go`.
+- Go does not allow methods on an alias of a type from another package.  A
+  method that is dependency-free (such as `IsKeyEqual`) is defined in
+  `api/hostconfig/v1`.  Logic that needs gophercloud, `common` or `platform`
+  stays in `api/v1` as a plain function (for example `OSDClusterName`).
+- `HostConfig` and `HostConfigList` are not aliased.  controller-gen would see
+  the aliases as a second `HostConfig` kind in `api/v1` and emit a duplicate CRD
+  version.  Import them from `api/hostconfig/v1`.
+- BMC types (`BMInfo`, `BMCredentials`, `BMPasswordInfo`) are not reachable
+  from `HostConfig` and stay defined in `api/v1`.
+
+### Consumer smoke test
+
+`test/hostconfig-consumer` is a standalone module that imports the HostConfig types
+and is built by `make api-consumer-test`.  Its `replace` directive is needed only
+until a tag is published.  Releases of the HostConfig module use the tag format
+`api/hostconfig/vX.Y.Z`.
+
+Run `make tidy` (needs network access or a Go module proxy) after changing the
+dependencies of `api/hostconfig` or `test/hostconfig-consumer`.  It does not
+tidy the root module, because `go mod tidy` ignores `go.work` and cannot
+resolve the HostConfig module until a version of it is published.
+
 ## Logging and error handling
 Every controller reports the errors of its reconciliation through the common
 `ErrorHandler` (`internal/controller/common/common.go`), which decides how an

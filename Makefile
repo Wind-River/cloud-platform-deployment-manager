@@ -56,6 +56,8 @@ endif
 # Helm manifest for CRDs
 HELM_CRDS=helm/wind-river-cloud-platform-deployment-manager/templates/crds.yaml
 
+# Nested Go module with the API types shared with other operators
+API_HOSTCONFIG_DIR=api/hostconfig
 # DeepCopy auto generated file
 DEEPCOPY_GEN_FILE=./api/v1/zz_generated.deepcopy.go
 
@@ -71,24 +73,49 @@ publish: helm-package docker-push
 
 .PHONY: manifests
 manifests: controller-gen ## Generate WebhookConfiguration, ClusterRole and CustomResourceDefinition objects.
-	$(CONTROLLER_GEN) rbac:roleName=manager-role crd webhook paths="./api/..." paths="./internal/..." output:crd:artifacts:config=config/crd/bases
+	$(CONTROLLER_GEN) rbac:roleName=manager-role crd webhook paths="./api/v1/..." paths="./internal/..." output:crd:artifacts:config=config/crd/bases
+	(cd $(API_HOSTCONFIG_DIR) && $(CONTROLLER_GEN) crd paths="./..." output:crd:artifacts:config=$(CURDIR)/config/crd/bases)
 
 .PHONY: generate
 generate: controller-gen deepequal-gen ## Generate code containing DeepCopy, DeepEqual, DeepCopyInto, and DeepCopyObject method implementations.
-	$(CONTROLLER_GEN) object:headerFile="hack/boilerplate.go.txt" paths="./..."
+	$(CONTROLLER_GEN) object:headerFile="hack/boilerplate.go.txt" paths="./api/v1/..."
 	$(DEEPEQUAL_GEN) -v 1 -o ${PWD} -O zz_generated.deepequal -i ./api/v1 -h ./hack/boilerplate.go.txt  --gen-package-path ./api/v1
+	(cd $(API_HOSTCONFIG_DIR) && $(CONTROLLER_GEN) object:headerFile="$(CURDIR)/hack/boilerplate-hostconfig.go.txt" paths="./...")
+	(cd $(API_HOSTCONFIG_DIR) && $(DEEPEQUAL_GEN) -v 1 -o ${PWD}/$(API_HOSTCONFIG_DIR) -O zz_generated.deepequal -i ./v1 -h $(CURDIR)/hack/boilerplate-hostconfig.go.txt --gen-package-path ./v1)
 
 .PHONY: fmt
 fmt: ## Run go fmt against code.
 	go fmt ./...
+	(cd $(API_HOSTCONFIG_DIR) && go fmt ./...)
 
 .PHONY: vet
 vet: ## Run go vet against code.
 	go vet ./...
+	(cd $(API_HOSTCONFIG_DIR) && go vet ./...)
 
 .PHONY: test
 test: manifests generate fmt vet envtest ## Run tests.
 	KUBEBUILDER_ASSETS="$(shell $(ENVTEST) use $(ENVTEST_K8S_VERSION) -p path)" go test ./... -coverprofile cover.out
+	(cd $(API_HOSTCONFIG_DIR) && go test ./...)
+
+.PHONY: check-api-deps
+check-api-deps: ## Verify that the HostConfig API module does not depend on gophercloud or Deployment Manager packages.
+	deps=$$(cd $(API_HOSTCONFIG_DIR) && go list -deps ./... | grep -E 'gophercloud|alecthomas|cloud-platform-deployment-manager/(common|platform|internal|logger|api/v1)' || true)
+	if [[ -n "$$deps" ]]; then
+		echo "$(API_HOSTCONFIG_DIR) has forbidden dependencies:"; echo "$$deps"; exit 1;
+	fi
+
+.PHONY: api-consumer-test
+api-consumer-test: ## Build a standalone consumer module that imports the HostConfig API types.
+	(cd test/hostconfig-consumer && GOWORK=off go build -o /dev/null . && GOWORK=off go vet ./...)
+
+# The root module is not tidied here: go mod tidy ignores go.work and cannot
+# resolve the HostConfig module until it is published.  Needs network access
+# (or a Go module proxy); it is not part of the build or test targets.
+.PHONY: tidy
+tidy: ## Run go mod tidy in the HostConfig API module and its consumer smoke test.
+	(cd $(API_HOSTCONFIG_DIR) && go mod tidy)
+	(cd test/hostconfig-consumer && GOWORK=off go mod tidy)
 
 ##@ Build
 
@@ -162,24 +189,24 @@ KUSTOMIZE_INSTALL_SCRIPT ?= "https://raw.githubusercontent.com/kubernetes-sigs/k
 
 .PHONY: kustomize
 kustomize: $(KUSTOMIZE) ## Download kustomize locally if necessary.
-$(KUSTOMIZE): $(LOCALBIN)
+$(KUSTOMIZE): | $(LOCALBIN)
 ifeq ("$(wildcard $(KUSTOMIZE))","")
 	curl -s $(KUSTOMIZE_INSTALL_SCRIPT) | bash -s -- $(subst v,,$(KUSTOMIZE_VERSION)) $(LOCALBIN)
 endif
 
 .PHONY: controller-gen
 controller-gen: $(CONTROLLER_GEN) ## Download controller-gen locally if necessary.
-$(CONTROLLER_GEN): $(LOCALBIN)
+$(CONTROLLER_GEN): | $(LOCALBIN)
 	GOBIN=$(LOCALBIN) go install sigs.k8s.io/controller-tools/cmd/controller-gen@$(CONTROLLER_TOOLS_VERSION)
 
 .PHONY: envtest
 envtest: $(ENVTEST) ## Download envtest-setup locally if necessary.
-$(ENVTEST): $(LOCALBIN)
+$(ENVTEST): | $(LOCALBIN)
 	GOBIN=$(LOCALBIN) go install sigs.k8s.io/controller-runtime/tools/setup-envtest@$(SETUP_ENVTEST_VERSION)
 
 .PHONY: deepequal-gen
 deepequal-gen: $(DEEPEQUAL_GEN) ## Download deepequal-gen locally if necessary.
-$(DEEPEQUAL_GEN): $(LOCALBIN)
+$(DEEPEQUAL_GEN): | $(LOCALBIN)
 	GOBIN=$(LOCALBIN) go install github.com/wind-river/deepequal-gen@latest
 
 

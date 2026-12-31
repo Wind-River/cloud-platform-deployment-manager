@@ -578,7 +578,7 @@ func (r *HostReconciler) OSDProvisioningState(namespace string, personality stri
 // provisioning is allowed based on the node type, the current cluster
 // deployment model, and the current state of the controllers.
 func (r *HostReconciler) OSDProvisioningAllowed(instance *starlingxv1.Host, osdInfo starlingxv1.OSDInfo, tierUUID *string, host *v1info.HostInfo) error {
-	clusterName := osdInfo.GetClusterName()
+	clusterName := starlingxv1.OSDClusterName(&osdInfo)
 
 	cluster := host.FindClusterByName(clusterName)
 	if cluster == nil {
@@ -650,7 +650,7 @@ func buildOSDOpts(host *v1info.HostInfo, osdInfo starlingxv1.OSDInfo) (osds.OSDO
 		opts.JournalSize = &size
 	}
 
-	tier := host.StorageTiers[osdInfo.GetClusterName()]
+	tier := host.StorageTiers[starlingxv1.OSDClusterName(&osdInfo)]
 	if tier != nil {
 		opts.TierUUID = &tier.ID
 	}

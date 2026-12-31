@@ -4,6 +4,7 @@
 resources:
 - bases/starlingx.windriver.com_addresspools.yaml
 - bases/starlingx.windriver.com_datanetworks.yaml
+- bases/starlingx.windriver.com_hostconfigs.yaml
 - bases/starlingx.windriver.com_hostprofiles.yaml
 - bases/starlingx.windriver.com_hosts.yaml
 - bases/starlingx.windriver.com_platformnetworks.yaml
@@ -17,6 +18,7 @@ patches:
 # patches here are for enabling the conversion webhook for each CRD
 - path: patches/webhook_in_addresspools.yaml
 - path: patches/webhook_in_datanetworks.yaml
+- path: patches/webhook_in_hostconfigs.yaml
 - path: patches/webhook_in_hostprofiles.yaml
 - path: patches/webhook_in_hosts.yaml
 - path: patches/webhook_in_platformnetworks.yaml
@@ -29,6 +31,7 @@ patches:
 # patches here are for enabling the CA injection for each CRD
 - path: patches/cainjection_in_addresspools.yaml
 - path: patches/cainjection_in_datanetworks.yaml
+- path: patches/cainjection_in_hostconfigs.yaml
 - path: patches/cainjection_in_hostprofiles.yaml
 - path: patches/cainjection_in_hosts.yaml
 - path: patches/cainjection_in_platformnetworks.yaml
@@ -40,6 +43,7 @@ patches:
 # Starlingx customization for each CRD
 - path: patches/stx_in_addresspools.yaml
 - path: patches/stx_in_datanetworks.yaml
+- path: patches/stx_in_hostconfigs.yaml
 - path: patches/stx_in_hostprofiles.yaml
 - path: patches/stx_in_hosts.yaml
 - path: patches/stx_in_platformnetworks.yaml
@@ -50,6 +54,7 @@ patches:
 # Helm resource policy to prevent CRD deletion during upgrades
 - path: patches/helm_resource_policy_in_addresspools.yaml
 - path: patches/helm_resource_policy_in_datanetworks.yaml
+- path: patches/helm_resource_policy_in_hostconfigs.yaml
 - path: patches/helm_resource_policy_in_hostprofiles.yaml
 - path: patches/helm_resource_policy_in_hosts.yaml
 - path: patches/helm_resource_policy_in_platformnetworks.yaml

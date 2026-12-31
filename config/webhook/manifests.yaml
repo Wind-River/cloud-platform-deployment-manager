@@ -73,6 +73,27 @@ webhooks:
     service:
       name: webhook-service
       namespace: system
+      path: /mutate-starlingx-windriver-com-v1-hostconfig
+  failurePolicy: Fail
+  name: mhostconfig.kb.io
+  rules:
+  - apiGroups:
+    - starlingx.windriver.com
+    apiVersions:
+    - v1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - hostconfigs
+  sideEffects: None
+  timeoutSeconds: 30
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: webhook-service
+      namespace: system
       path: /mutate-starlingx-windriver-com-v1-hostprofile
   failurePolicy: Fail
   name: mhostprofile.kb.io
@@ -239,6 +260,27 @@ webhooks:
     - UPDATE
     resources:
     - hosts
+  sideEffects: None
+  timeoutSeconds: 30
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: webhook-service
+      namespace: system
+      path: /validate-starlingx-windriver-com-v1-hostconfig
+  failurePolicy: Fail
+  name: vhostconfig.kb.io
+  rules:
+  - apiGroups:
+    - starlingx.windriver.com
+    apiVersions:
+    - v1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - hostconfigs
   sideEffects: None
   timeoutSeconds: 30
 - admissionReviewVersions:

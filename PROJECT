@@ -99,4 +99,17 @@ resources:
     defaulting: true
     validation: true
     webhookVersion: v1
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: windriver.com
+  group: starlingx
+  kind: HostConfig
+  path: github.com/wind-river/cloud-platform-deployment-manager/api/v1
+  version: v1
+  webhooks:
+    defaulting: true
+    validation: true
+    webhookVersion: v1
 version: "3"

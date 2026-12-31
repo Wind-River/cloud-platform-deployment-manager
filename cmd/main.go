@@ -25,6 +25,7 @@ import (
 
 	certmanagerv1 "github.com/cert-manager/cert-manager/pkg/apis/certmanager/v1"
 
+	hostconfigv1 "github.com/wind-river/cloud-platform-deployment-manager/api/hostconfig/v1"
 	starlingxv1 "github.com/wind-river/cloud-platform-deployment-manager/api/v1"
 	config2 "github.com/wind-river/cloud-platform-deployment-manager/common"
 	"github.com/wind-river/cloud-platform-deployment-manager/internal/controller"
@@ -43,6 +44,7 @@ func init() {
 	utilruntime.Must(clientgoscheme.AddToScheme(scheme))
 
 	utilruntime.Must(starlingxv1.AddToScheme(scheme))
+	utilruntime.Must(hostconfigv1.AddToScheme(scheme))
 	utilruntime.Must(certmanagerv1.AddToScheme(scheme))
 	//+kubebuilder:scaffold:scheme
 }
@@ -236,6 +238,10 @@ func main() {
 	}
 	if err = webhookv1.SetupSystemWebhookWithManager(mgr); err != nil {
 		setupLog.Error(err, "unable to create webhook", "webhook", "System")
+		os.Exit(1)
+	}
+	if err = webhookv1.SetupHostConfigWebhookWithManager(mgr); err != nil {
+		setupLog.Error(err, "unable to create webhook", "webhook", "HostConfig")
 		os.Exit(1)
 	}
 	//+kubebuilder:scaffold:builder

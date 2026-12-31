@@ -12,64 +12,6 @@ import (
 	. "github.com/onsi/gomega"
 )
 
-var _ = Describe("AddressInfo", func() {
-	Describe("IsKeyEqual", func() {
-		It("should return true when addresses match regardless of prefix", func() {
-			a := AddressInfo{Address: "193.34.56.87", Prefix: 1}
-			b := AddressInfo{Address: "193.34.56.87", Prefix: 4}
-			Expect(a.IsKeyEqual(b)).To(BeTrue())
-		})
-
-		It("should return false when addresses differ", func() {
-			a := AddressInfo{Address: "193.34.56.87", Prefix: 1}
-			b := AddressInfo{Address: "193.34.56.89", Prefix: 4}
-			Expect(a.IsKeyEqual(b)).To(BeFalse())
-		})
-	})
-})
-
-var _ = Describe("RouteInfo", func() {
-	Describe("IsKeyEqual", func() {
-		It("should return false when gateways differ", func() {
-			a := RouteInfo{Interface: "Interface", Network: "11.22.33.44", Prefix: 2, Gateway: "1.1.1.1"}
-			b := RouteInfo{Interface: "Interface", Network: "11.22.33.44", Prefix: 2, Gateway: "1.1.1.2"}
-			Expect(a.IsKeyEqual(b)).To(BeFalse())
-		})
-
-		It("should return false when prefix differs", func() {
-			a := RouteInfo{Interface: "Interface", Network: "11.22.33.44", Prefix: 2}
-			b := RouteInfo{Interface: "Interface", Network: "11.22.33.44", Prefix: 6}
-			Expect(a.IsKeyEqual(b)).To(BeFalse())
-		})
-
-		It("should return true when interface, network, prefix, and gateway all match (preservation)", func() {
-			metric1 := 1
-			metric2 := 100
-			a := RouteInfo{Interface: "eth0", Network: "10.0.0.0", Prefix: 8, Gateway: "10.0.0.1", Metric: &metric1}
-			b := RouteInfo{Interface: "eth0", Network: "10.0.0.0", Prefix: 8, Gateway: "10.0.0.1", Metric: &metric2}
-			Expect(a.IsKeyEqual(b)).To(BeTrue())
-		})
-
-		It("should return false when interfaces differ (preservation)", func() {
-			a := RouteInfo{Interface: "eth0", Network: "10.0.0.0", Prefix: 8, Gateway: "10.0.0.1"}
-			b := RouteInfo{Interface: "eth1", Network: "10.0.0.0", Prefix: 8, Gateway: "10.0.0.1"}
-			Expect(a.IsKeyEqual(b)).To(BeFalse())
-		})
-
-		It("should return false when networks differ (preservation)", func() {
-			a := RouteInfo{Interface: "eth0", Network: "10.0.0.0", Prefix: 8, Gateway: "10.0.0.1"}
-			b := RouteInfo{Interface: "eth0", Network: "192.168.0.0", Prefix: 8, Gateway: "192.168.0.1"}
-			Expect(a.IsKeyEqual(b)).To(BeFalse())
-		})
-
-		It("should return false when prefixes differ (preservation)", func() {
-			a := RouteInfo{Interface: "eth0", Network: "10.0.0.0", Prefix: 8, Gateway: "10.0.0.1"}
-			b := RouteInfo{Interface: "eth0", Network: "10.0.0.0", Prefix: 24, Gateway: "10.0.0.1"}
-			Expect(a.IsKeyEqual(b)).To(BeFalse())
-		})
-	})
-})
-
 var _ = Describe("HostProfileSpec", func() {
 	Describe("HasWorkerSubFunction", func() {
 		It("should return true when subfunctions include worker", func() {
@@ -105,16 +47,16 @@ var _ = Describe("HostProfileSpec", func() {
 })
 
 var _ = Describe("OSDInfo", func() {
-	Describe("GetClusterName", func() {
+	Describe("OSDClusterName", func() {
 		It("should return the cluster name when set", func() {
 			name := "ClusterName"
 			info := &OSDInfo{ClusterName: &name}
-			Expect(info.GetClusterName()).To(Equal(name))
+			Expect(OSDClusterName(info)).To(Equal(name))
 		})
 
 		It("should return CephClusterName when nil", func() {
 			info := &OSDInfo{ClusterName: nil}
-			Expect(info.GetClusterName()).To(Equal(clusters.CephClusterName))
+			Expect(OSDClusterName(info)).To(Equal(clusters.CephClusterName))
 		})
 	})
 })

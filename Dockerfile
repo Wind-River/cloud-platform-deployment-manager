@@ -13,6 +13,10 @@ WORKDIR /workspace
 # Copy the Go Modules manifests
 COPY go.mod go.mod
 COPY go.sum go.sum
+COPY api/hostconfig/go.mod api/hostconfig/go.mod
+COPY api/hostconfig/go.sum api/hostconfig/go.sum
+COPY go.work go.work
+COPY go.work.sum go.work.sum
 
 # Uncomment if you place private fork like gophercloud like "external" directory
 # COPY external/ external/

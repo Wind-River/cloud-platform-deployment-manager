@@ -137,6 +137,26 @@ rules:
   - update
   - patch
 - apiGroups:
+  - starlingx.windriver.com
+  resources:
+  - hostconfigs
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - starlingx.windriver.com
+  resources:
+  - hostconfigs/status
+  verbs:
+  - get
+  - update
+  - patch
+- apiGroups:
   - ""
   resources:
   - events
@@ -683,6 +703,27 @@ webhooks:
     service:
       name: {{ .Values.namespace }}-webhook-service
       namespace: {{ .Values.namespace }}
+      path: /mutate-starlingx-windriver-com-v1-hostconfig
+  failurePolicy: Fail
+  name: mhostconfig.kb.io
+  rules:
+  - apiGroups:
+    - starlingx.windriver.com
+    apiVersions:
+    - v1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - hostconfigs
+  sideEffects: None
+  timeoutSeconds: 30
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: {{ .Values.namespace }}-webhook-service
+      namespace: {{ .Values.namespace }}
       path: /mutate-starlingx-windriver-com-v1-hostprofile
   failurePolicy: Fail
   name: mhostprofile.kb.io
@@ -830,6 +871,27 @@ webhooks:
     - UPDATE
     resources:
     - hosts
+  sideEffects: None
+  timeoutSeconds: 30
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: {{ .Values.namespace }}-webhook-service
+      namespace: {{ .Values.namespace }}
+      path: /validate-starlingx-windriver-com-v1-hostconfig
+  failurePolicy: Fail
+  name: vhostconfig.kb.io
+  rules:
+  - apiGroups:
+    - starlingx.windriver.com
+    apiVersions:
+    - v1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - hostconfigs
   sideEffects: None
   timeoutSeconds: 30
 - admissionReviewVersions:

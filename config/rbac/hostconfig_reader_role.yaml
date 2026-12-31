@@ -1,0 +1,24 @@
+# permissions for end users and domain operators to read hostconfigs.
+#
+# This role is intentionally not bound to any subject here. Each consuming
+# operator (for example the inventory operator) must bind it to its own
+# service account from its own chart, e.g. with a ClusterRoleBinding whose
+# roleRef is this ClusterRole. Until that binding exists, the operator cannot
+# read HostConfig.
+#
+# Note: as a ClusterRole, a binding grants read access to HostConfig in all
+# namespaces. Use a RoleBinding in the deployment namespace to limit it to one.
+# HostConfig holds merged host configuration, so grant access deliberately.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: hostconfig-reader
+rules:
+- apiGroups:
+  - starlingx.windriver.com
+  resources:
+  - hostconfigs
+  verbs:
+  - get
+  - list
+  - watch

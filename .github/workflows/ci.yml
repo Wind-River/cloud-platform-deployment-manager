@@ -24,6 +24,12 @@ jobs:
     - name: Build deployctl
       run: make tools
 
+    - name: Check the HostConfig API module dependencies
+      run: make check-api-deps
+
+    - name: Build the HostConfig API consumer
+      run: make api-consumer-test
+
   golangci-lint:
 
     runs-on: ubuntu-latest
