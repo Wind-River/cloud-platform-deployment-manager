@@ -2557,34 +2557,13 @@ func (r *HostReconciler) Reconcile(ctx context.Context, request ctrl.Request) (r
 	// Cancel any existing monitors
 	r.CancelMonitor(instance)
 
-	err, updateRequired := r.PlatformNetworkUpdateRequired(instance)
-	if err != nil {
-		return r.HandleReconcilerError(request, err)
-	}
-
-	err, scope_updated := r.UpdateDeploymentScope(instance)
-	if err != nil {
+	if err, _ := r.UpdateDeploymentScope(instance); err != nil {
 		return r.HandleReconcilerError(request, err)
 	}
 
 	err = r.UpdateStatusForFactoryInstall(request.Namespace, instance)
 	if err != nil {
 		return r.HandleReconcilerError(request, err)
-	}
-
-	// TODO(wasnio): remove this once migration from helm chart to fluxcd is done
-	// The status reaches its desired status post reconciled
-	if instance.Status.ObservedGeneration == instance.Generation &&
-		instance.Status.Reconciled &&
-		instance.Status.DeploymentScope == "bootstrap" &&
-		instance.Status.AvailabilityStatus != nil && *instance.Status.AvailabilityStatus == "available" &&
-		instance.Status.StrategyRequired == cloudManager.StrategyNotRequired &&
-		!updateRequired {
-
-		if !scope_updated {
-			logHost.V(2).Info("reconcile finished, desired state reached after reconciled.")
-			return reconcile.Result{}, nil
-		}
 	}
 
 	if instance.DeletionTimestamp.IsZero() {
@@ -2668,37 +2647,6 @@ func (r *HostReconciler) Reconcile(ctx context.Context, request ctrl.Request) (r
 	}
 
 	return ctrl.Result{}, nil
-}
-
-// PlatformNetworkUpdateRequired checks and returns true if any of the
-// platform networks / address pools are out of sync.
-func (r *HostReconciler) PlatformNetworkUpdateRequired(instance *starlingxv1.Host) (error, bool) {
-	errs := make([]error, 0)
-	platform_network_instances, fetch_errs := r.ListPlatformNetworks(instance.Namespace)
-	errs = append(errs, fetch_errs...)
-
-	for _, platform_network_instance := range platform_network_instances {
-		if !platform_network_instance.Status.InSync || !platform_network_instance.Status.Reconciled {
-			return nil, true
-		}
-
-		addrpool_instances, fetch_errs := r.GetAddressPoolsFromPlatformNetwork(platform_network_instance.Spec.AssociatedAddressPools,
-			instance.Namespace)
-		errs = append(errs, fetch_errs...)
-
-		for _, addrpool_instance := range addrpool_instances {
-			if !addrpool_instance.Status.InSync || !addrpool_instance.Status.Reconciled {
-				return nil, true
-			}
-		}
-	}
-
-	if len(errs) != 0 {
-		err_msg := "There were errors fetching platform networks / addresspools"
-		return common.NewPlatformNetworkReconciliationError(err_msg), false
-	}
-
-	return nil, false
 }
 
 // ListPlatformNetworks returns all of PlatformNetwork instances or errors while
